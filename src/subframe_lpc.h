@@ -20,7 +20,7 @@ struct miniflac_subframe_lpc_s {
     uint8_t precision;
     uint8_t shift;
     uint8_t coeff;
-    int32_t coefficients[32];
+    int16_t coefficients[32];
 };
 
 typedef struct miniflac_subframe_lpc_s miniflac_subframe_lpc_t;

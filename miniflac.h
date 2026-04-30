@@ -518,7 +518,7 @@ struct miniflac_subframe_lpc_s {
     uint8_t precision;
     uint8_t shift;
     uint8_t coeff;
-    int32_t coefficients[32];
+    int16_t coefficients[32];
 };
 
 struct miniflac_subframe_constant_s {
@@ -6249,7 +6249,7 @@ miniflac_subframe_lpc_decode(miniflac_subframe_lpc_t* l, miniflac_bitreader_t* b
         while(l->coeff < predictor_order) {
             if(miniflac_bitreader_fill(br,l->precision)) return MINIFLAC_CONTINUE;
             sample = (int32_t) miniflac_bitreader_read_signed(br,l->precision);
-            l->coefficients[l->coeff++] = sample;
+            l->coefficients[l->coeff++] = (int16_t)sample;
         }
     }
 

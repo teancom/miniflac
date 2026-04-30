@@ -22,7 +22,7 @@ miniflac_subframe_lpc_decode(miniflac_subframe_lpc_t* l, miniflac_bitreader_t* b
     MINIFLAC_RESULT r;
 
     while(l->pos < predictor_order) {
-        if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
         sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
         if(output != NULL) {
             output[l->pos] = sample;
@@ -32,13 +32,13 @@ miniflac_subframe_lpc_decode(miniflac_subframe_lpc_t* l, miniflac_bitreader_t* b
     }
 
     if(l->state == MINIFLAC_SUBFRAME_LPC_PRECISION) {
-        if(miniflac_bitreader_fill(br,4)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,4)) return MINIFLAC_CONTINUE;
         l->precision = miniflac_bitreader_read(br,4) + 1;
         l->state = MINIFLAC_SUBFRAME_LPC_SHIFT;
     }
 
     if(l->state == MINIFLAC_SUBFRAME_LPC_SHIFT) {
-        if(miniflac_bitreader_fill(br,5)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,5)) return MINIFLAC_CONTINUE;
         temp = miniflac_bitreader_read_signed(br,5);
         if(temp < 0) temp = 0;
         l->shift = temp;
@@ -47,7 +47,7 @@ miniflac_subframe_lpc_decode(miniflac_subframe_lpc_t* l, miniflac_bitreader_t* b
 
     if(l->state == MINIFLAC_SUBFRAME_LPC_COEFF) {
         while(l->coeff < predictor_order) {
-            if(miniflac_bitreader_fill(br,l->precision)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,l->precision)) return MINIFLAC_CONTINUE;
             sample = (int32_t) miniflac_bitreader_read_signed(br,l->precision);
             l->coefficients[l->coeff++] = (int16_t)sample;
         }

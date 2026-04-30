@@ -1491,6 +1491,10 @@ miniflac_bitreader_fill(miniflac_bitreader_t* br, uint8_t bits);
 
 MINIFLAC_PRIVATE
 int
+miniflac_bitreader_fill_crc16(miniflac_bitreader_t* br, uint8_t bits);
+
+MINIFLAC_PRIVATE
+int
 miniflac_bitreader_fill_nocrc(miniflac_bitreader_t* br, uint8_t bits);
 
 MINIFLAC_PRIVATE
@@ -3027,6 +3031,22 @@ miniflac_bitreader_fill(miniflac_bitreader_t* br, uint8_t bits) {
         br->val = (br->val << 8) | byte;
         br->bits += 8;
         br->crc8 = miniflac_crc8_table[br->crc8 ^ byte];
+        br->crc16 = miniflac_crc16_table[ (br->crc16 >> 8) ^ byte ] ^ (( br->crc16 & 0x00FF ) << 8);
+        br->tot++;
+    }
+    return br->bits < bits;
+}
+
+MINIFLAC_PRIVATE
+int
+miniflac_bitreader_fill_crc16(miniflac_bitreader_t* br, uint8_t bits) {
+    uint8_t byte = 0;
+    assert(bits <= 64);
+    if(bits == 0) return 0;
+    while(br->bits < bits && br->pos < br->len) {
+        byte = br->buffer[br->pos++];
+        br->val = (br->val << 8) | byte;
+        br->bits += 8;
         br->crc16 = miniflac_crc16_table[ (br->crc16 >> 8) ^ byte ] ^ (( br->crc16 & 0x00FF ) << 8);
         br->tot++;
     }
@@ -5405,7 +5425,7 @@ miniflac_residual_decode(miniflac_residual_t* residual, miniflac_bitreader_t* br
 
     switch(residual->state) {
         case MINIFLAC_RESIDUAL_CODING_METHOD: {
-            if(miniflac_bitreader_fill(br,2)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,2)) return MINIFLAC_CONTINUE;
             temp = miniflac_bitreader_read(br,2);
             if(temp > 1) {
                 miniflac_abort();
@@ -5427,7 +5447,7 @@ miniflac_residual_decode(miniflac_residual_t* residual, miniflac_bitreader_t* br
         }
         /* fall-through */
         case MINIFLAC_RESIDUAL_PARTITION_ORDER: {
-            if(miniflac_bitreader_fill(br,4)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,4)) return MINIFLAC_CONTINUE;
             residual->partition_order = miniflac_bitreader_read(br,4);
             residual->partition_total = 1 << residual->partition_order;
             residual->state = MINIFLAC_RESIDUAL_RICE_PARAMETER;
@@ -5435,7 +5455,7 @@ miniflac_residual_decode(miniflac_residual_t* residual, miniflac_bitreader_t* br
         /* fall-through */
         case MINIFLAC_RESIDUAL_RICE_PARAMETER: {
             miniflac_residual_rice_parameter:
-            if(miniflac_bitreader_fill(br,residual->rice_parameter_size)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,residual->rice_parameter_size)) return MINIFLAC_CONTINUE;
             residual->rice_parameter = miniflac_bitreader_read(br,residual->rice_parameter_size);
 
             residual->residual = 0;
@@ -5458,14 +5478,14 @@ miniflac_residual_decode(miniflac_residual_t* residual, miniflac_bitreader_t* br
         /* fall-through */
         case MINIFLAC_RESIDUAL_RICE_SIZE: {
             miniflac_residual_rice_size:
-            if(miniflac_bitreader_fill(br,5)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,5)) return MINIFLAC_CONTINUE;
             residual->rice_size = miniflac_bitreader_read(br,5);
             residual->state = MINIFLAC_RESIDUAL_RICE_VALUE;
         }
         /* fall-through */
         case MINIFLAC_RESIDUAL_RICE_VALUE: {
             miniflac_residual_rice_value:
-            if(miniflac_bitreader_fill(br,residual->rice_size)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,residual->rice_size)) return MINIFLAC_CONTINUE;
             residual->value = miniflac_bitreader_read_signed(br,residual->rice_size);
             if(output != NULL) {
                 output[*pos] = residual->value;
@@ -5481,7 +5501,7 @@ miniflac_residual_decode(miniflac_residual_t* residual, miniflac_bitreader_t* br
         /* fall-through */
         case MINIFLAC_RESIDUAL_MSB: {
             miniflac_residual_msb:
-            while(!miniflac_bitreader_fill(br,1)) {
+            while(!miniflac_bitreader_fill_crc16(br,1)) {
                 if(miniflac_bitreader_read(br,1)) {
                     residual->state = MINIFLAC_RESIDUAL_LSB;
                     goto miniflac_residual_lsb;
@@ -5492,7 +5512,7 @@ miniflac_residual_decode(miniflac_residual_t* residual, miniflac_bitreader_t* br
         }
         case MINIFLAC_RESIDUAL_LSB: {
             miniflac_residual_lsb:
-            if(miniflac_bitreader_fill(br,residual->rice_parameter)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,residual->rice_parameter)) return MINIFLAC_CONTINUE;
             temp_32 = (residual->msb << residual->rice_parameter) | ((uint32_t)miniflac_bitreader_read(br,residual->rice_parameter));
             residual->value = (temp_32 >> 1) ^ -(temp_32 & 1);
 
@@ -5999,7 +6019,7 @@ miniflac_subframe_constant_decode(miniflac_subframe_constant_t* c, miniflac_bitr
     uint32_t i;
     (void)c;
 
-    if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+    if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
     sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
 
     if(output != NULL) {
@@ -6031,7 +6051,7 @@ miniflac_subframe_fixed_decode(miniflac_subframe_fixed_t* f, miniflac_bitreader_
 
     MINIFLAC_RESULT r;
     while(f->pos < predictor_order) {
-        if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
         sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
         if(output != NULL) {
             output[f->pos] = sample;
@@ -6126,7 +6146,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
     uint64_t t = 0;
     switch(subframeheader->state) {
         case MINIFLAC_SUBFRAME_HEADER_RESERVEBIT1: {
-            if(miniflac_bitreader_fill(br,1)) {
+            if(miniflac_bitreader_fill_crc16(br,1)) {
                 break;
             }
             t = miniflac_bitreader_read(br,1);
@@ -6138,7 +6158,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
         }
         /* fall-through */
         case MINIFLAC_SUBFRAME_HEADER_KIND: {
-            if(miniflac_bitreader_fill(br,6)) {
+            if(miniflac_bitreader_fill_crc16(br,6)) {
                 break;
             }
             t = (uint8_t)miniflac_bitreader_read(br,6);
@@ -6164,7 +6184,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
         }
         /* fall-through */
         case MINIFLAC_SUBFRAME_HEADER_WASTED_BITS: {
-            if(miniflac_bitreader_fill(br,1)) {
+            if(miniflac_bitreader_fill_crc16(br,1)) {
                 break;
             }
             subframeheader->wasted_bits = 0;
@@ -6178,7 +6198,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
         }
         /* fall-through */
         case MINIFLAC_SUBFRAME_HEADER_UNARY: {
-            while(!miniflac_bitreader_fill(br,1)) {
+            while(!miniflac_bitreader_fill_crc16(br,1)) {
                 subframeheader->wasted_bits++;
                 t = miniflac_bitreader_read(br,1);
 
@@ -6215,7 +6235,7 @@ miniflac_subframe_lpc_decode(miniflac_subframe_lpc_t* l, miniflac_bitreader_t* b
     MINIFLAC_RESULT r;
 
     while(l->pos < predictor_order) {
-        if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
         sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
         if(output != NULL) {
             output[l->pos] = sample;
@@ -6225,13 +6245,13 @@ miniflac_subframe_lpc_decode(miniflac_subframe_lpc_t* l, miniflac_bitreader_t* b
     }
 
     if(l->state == MINIFLAC_SUBFRAME_LPC_PRECISION) {
-        if(miniflac_bitreader_fill(br,4)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,4)) return MINIFLAC_CONTINUE;
         l->precision = miniflac_bitreader_read(br,4) + 1;
         l->state = MINIFLAC_SUBFRAME_LPC_SHIFT;
     }
 
     if(l->state == MINIFLAC_SUBFRAME_LPC_SHIFT) {
-        if(miniflac_bitreader_fill(br,5)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,5)) return MINIFLAC_CONTINUE;
         temp = miniflac_bitreader_read_signed(br,5);
         if(temp < 0) temp = 0;
         l->shift = temp;
@@ -6240,7 +6260,7 @@ miniflac_subframe_lpc_decode(miniflac_subframe_lpc_t* l, miniflac_bitreader_t* b
 
     if(l->state == MINIFLAC_SUBFRAME_LPC_COEFF) {
         while(l->coeff < predictor_order) {
-            if(miniflac_bitreader_fill(br,l->precision)) return MINIFLAC_CONTINUE;
+            if(miniflac_bitreader_fill_crc16(br,l->precision)) return MINIFLAC_CONTINUE;
             sample = (int32_t) miniflac_bitreader_read_signed(br,l->precision);
             l->coefficients[l->coeff++] = (int16_t)sample;
         }
@@ -6279,7 +6299,7 @@ miniflac_subframe_verbatim_decode(miniflac_subframe_verbatim_t* c, miniflac_bitr
     int32_t sample;
 
     while(c->pos < block_size) {
-        if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
         sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
         if(output != NULL) {
             output[c->pos] = sample;

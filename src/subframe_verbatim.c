@@ -15,7 +15,7 @@ miniflac_subframe_verbatim_decode(miniflac_subframe_verbatim_t* c, miniflac_bitr
     int32_t sample;
 
     while(c->pos < block_size) {
-        if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
         sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
         if(output != NULL) {
             output[c->pos] = sample;

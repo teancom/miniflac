@@ -15,7 +15,7 @@ miniflac_subframe_constant_decode(miniflac_subframe_constant_t* c, miniflac_bitr
     uint32_t i;
     (void)c;
 
-    if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+    if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
     sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
 
     if(output != NULL) {

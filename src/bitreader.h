@@ -33,6 +33,10 @@ miniflac_bitreader_fill(miniflac_bitreader_t* br, uint8_t bits);
 
 MINIFLAC_PRIVATE
 int
+miniflac_bitreader_fill_crc16(miniflac_bitreader_t* br, uint8_t bits);
+
+MINIFLAC_PRIVATE
+int
 miniflac_bitreader_fill_nocrc(miniflac_bitreader_t* br, uint8_t bits);
 
 MINIFLAC_PRIVATE

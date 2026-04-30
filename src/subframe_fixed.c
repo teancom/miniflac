@@ -22,7 +22,7 @@ miniflac_subframe_fixed_decode(miniflac_subframe_fixed_t* f, miniflac_bitreader_
 
     MINIFLAC_RESULT r;
     while(f->pos < predictor_order) {
-        if(miniflac_bitreader_fill(br,bps)) return MINIFLAC_CONTINUE;
+        if(miniflac_bitreader_fill_crc16(br,bps)) return MINIFLAC_CONTINUE;
         sample = (int32_t) miniflac_bitreader_read_signed(br,bps);
         if(output != NULL) {
             output[f->pos] = sample;

@@ -17,7 +17,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
     uint64_t t = 0;
     switch(subframeheader->state) {
         case MINIFLAC_SUBFRAME_HEADER_RESERVEBIT1: {
-            if(miniflac_bitreader_fill(br,1)) {
+            if(miniflac_bitreader_fill_crc16(br,1)) {
                 break;
             }
             t = miniflac_bitreader_read(br,1);
@@ -29,7 +29,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
         }
         /* fall-through */
         case MINIFLAC_SUBFRAME_HEADER_KIND: {
-            if(miniflac_bitreader_fill(br,6)) {
+            if(miniflac_bitreader_fill_crc16(br,6)) {
                 break;
             }
             t = (uint8_t)miniflac_bitreader_read(br,6);
@@ -55,7 +55,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
         }
         /* fall-through */
         case MINIFLAC_SUBFRAME_HEADER_WASTED_BITS: {
-            if(miniflac_bitreader_fill(br,1)) {
+            if(miniflac_bitreader_fill_crc16(br,1)) {
                 break;
             }
             subframeheader->wasted_bits = 0;
@@ -69,7 +69,7 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
         }
         /* fall-through */
         case MINIFLAC_SUBFRAME_HEADER_UNARY: {
-            while(!miniflac_bitreader_fill(br,1)) {
+            while(!miniflac_bitreader_fill_crc16(br,1)) {
                 subframeheader->wasted_bits++;
                 t = miniflac_bitreader_read(br,1);
 

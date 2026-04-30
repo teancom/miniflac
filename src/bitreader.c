@@ -105,6 +105,22 @@ miniflac_bitreader_fill(miniflac_bitreader_t* br, uint8_t bits) {
 
 MINIFLAC_PRIVATE
 int
+miniflac_bitreader_fill_crc16(miniflac_bitreader_t* br, uint8_t bits) {
+    uint8_t byte = 0;
+    assert(bits <= 64);
+    if(bits == 0) return 0;
+    while(br->bits < bits && br->pos < br->len) {
+        byte = br->buffer[br->pos++];
+        br->val = (br->val << 8) | byte;
+        br->bits += 8;
+        br->crc16 = miniflac_crc16_table[ (br->crc16 >> 8) ^ byte ] ^ (( br->crc16 & 0x00FF ) << 8);
+        br->tot++;
+    }
+    return br->bits < bits;
+}
+
+MINIFLAC_PRIVATE
+int
 miniflac_bitreader_fill_nocrc(miniflac_bitreader_t* br, uint8_t bits) {
     uint8_t byte = 0;
     assert(bits <= 64);

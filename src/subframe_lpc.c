@@ -5,14 +5,10 @@
 MINIFLAC_PRIVATE
 void
 miniflac_subframe_lpc_init(miniflac_subframe_lpc_t* l) {
-    unsigned int i;
     l->pos   = 0;
     l->precision = 0;
     l->shift = 0;
     l->coeff = 0;
-    for(i = 0; i < 32; i++) {
-        l->coefficients[i] = 0;
-    }
     l->state = MINIFLAC_SUBFRAME_LPC_PRECISION;
 }
 

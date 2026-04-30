@@ -478,16 +478,21 @@ struct miniflac_padding_s {
 };
 
 struct miniflac_metadata_s {
-    enum MINIFLAC_METADATA_STATE               state;
-    uint32_t                                     pos;
-    struct miniflac_metadata_header_s         header;
-    struct miniflac_streaminfo_s          streaminfo;
-    struct miniflac_vorbis_comment_s  vorbis_comment;
-    struct miniflac_picture_s                picture;
-    struct miniflac_cuesheet_s              cuesheet;
-    struct miniflac_seektable_s            seektable;
-    struct miniflac_application_s        application;
-    struct miniflac_padding_s                padding;
+    enum MINIFLAC_METADATA_STATE       state;
+    uint32_t                           pos;
+    struct miniflac_metadata_header_s  header;
+    /* streaminfo is intentionally outside the union: miniflac_reset(FRAME)
+     * and miniflac_frame_decode keep reading sample_rate and bps from it
+     * after later metadata blocks have been parsed. */
+    struct miniflac_streaminfo_s       streaminfo;
+    union {
+        struct miniflac_vorbis_comment_s vorbis_comment;
+        struct miniflac_picture_s        picture;
+        struct miniflac_cuesheet_s       cuesheet;
+        struct miniflac_seektable_s      seektable;
+        struct miniflac_application_s    application;
+        struct miniflac_padding_s        padding;
+    };
 };
 
 struct miniflac_residual_s {
@@ -542,10 +547,12 @@ struct miniflac_subframe_s {
     enum MINIFLAC_SUBFRAME_STATE state;
     uint8_t bps; /* effective bps for this subframe */
     struct miniflac_subframe_header_s header;
-    struct miniflac_subframe_constant_s constant;
-    struct miniflac_subframe_verbatim_s verbatim;
-    struct miniflac_subframe_fixed_s fixed;
-    struct miniflac_subframe_lpc_s lpc;
+    union {
+        struct miniflac_subframe_constant_s constant;
+        struct miniflac_subframe_verbatim_s verbatim;
+        struct miniflac_subframe_fixed_s    fixed;
+        struct miniflac_subframe_lpc_s      lpc;
+    };
     struct miniflac_residual_s residual;
 };
 
@@ -5181,11 +5188,6 @@ miniflac_metadata_init(miniflac_metadata_t* metadata) {
     metadata->pos = 0;
     miniflac_metadata_header_init(&metadata->header);
     miniflac_streaminfo_init(&metadata->streaminfo);
-    miniflac_vorbis_comment_init(&metadata->vorbis_comment);
-    miniflac_picture_init(&metadata->picture);
-    miniflac_seektable_init(&metadata->seektable);
-    miniflac_application_init(&metadata->application);
-    miniflac_cuesheet_init(&metadata->cuesheet);
 }
 
 MINIFLAC_PRIVATE
@@ -5897,11 +5899,6 @@ miniflac_subframe_init(miniflac_subframe_t* subframe) {
     subframe->bps = 0;
     subframe->state = MINIFLAC_SUBFRAME_HEADER;
     miniflac_subframe_header_init(&subframe->header);
-    miniflac_subframe_constant_init(&subframe->constant);
-    miniflac_subframe_verbatim_init(&subframe->verbatim);
-    miniflac_subframe_fixed_init(&subframe->fixed);
-    miniflac_subframe_lpc_init(&subframe->lpc);
-    miniflac_residual_init(&subframe->residual);
 }
 
 MINIFLAC_PRIVATE
@@ -6201,14 +6198,10 @@ miniflac_subframe_header_decode(miniflac_subframe_header_t* subframeheader, mini
 MINIFLAC_PRIVATE
 void
 miniflac_subframe_lpc_init(miniflac_subframe_lpc_t* l) {
-    unsigned int i;
     l->pos   = 0;
     l->precision = 0;
     l->shift = 0;
     l->coeff = 0;
-    for(i = 0; i < 32; i++) {
-        l->coefficients[i] = 0;
-    }
     l->state = MINIFLAC_SUBFRAME_LPC_PRECISION;
 }
 

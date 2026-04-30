@@ -21,16 +21,21 @@ enum MINIFLAC_METADATA_STATE {
 };
 
 struct miniflac_metadata_s {
-    enum MINIFLAC_METADATA_STATE               state;
-    uint32_t                                     pos;
-    struct miniflac_metadata_header_s         header;
-    struct miniflac_streaminfo_s          streaminfo;
-    struct miniflac_vorbis_comment_s  vorbis_comment;
-    struct miniflac_picture_s                picture;
-    struct miniflac_cuesheet_s              cuesheet;
-    struct miniflac_seektable_s            seektable;
-    struct miniflac_application_s        application;
-    struct miniflac_padding_s                padding;
+    enum MINIFLAC_METADATA_STATE       state;
+    uint32_t                           pos;
+    struct miniflac_metadata_header_s  header;
+    /* streaminfo is intentionally outside the union: miniflac_reset(FRAME)
+     * and miniflac_frame_decode keep reading sample_rate and bps from it
+     * after later metadata blocks have been parsed. */
+    struct miniflac_streaminfo_s       streaminfo;
+    union {
+        struct miniflac_vorbis_comment_s vorbis_comment;
+        struct miniflac_picture_s        picture;
+        struct miniflac_cuesheet_s       cuesheet;
+        struct miniflac_seektable_s      seektable;
+        struct miniflac_application_s    application;
+        struct miniflac_padding_s        padding;
+    };
 };
 
 typedef struct miniflac_metadata_s miniflac_metadata_t;

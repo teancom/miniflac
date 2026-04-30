@@ -10,11 +10,6 @@ miniflac_metadata_init(miniflac_metadata_t* metadata) {
     metadata->pos = 0;
     miniflac_metadata_header_init(&metadata->header);
     miniflac_streaminfo_init(&metadata->streaminfo);
-    miniflac_vorbis_comment_init(&metadata->vorbis_comment);
-    miniflac_picture_init(&metadata->picture);
-    miniflac_seektable_init(&metadata->seektable);
-    miniflac_application_init(&metadata->application);
-    miniflac_cuesheet_init(&metadata->cuesheet);
 }
 
 MINIFLAC_PRIVATE

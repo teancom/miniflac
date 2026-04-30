@@ -25,10 +25,12 @@ struct miniflac_subframe_s {
     enum MINIFLAC_SUBFRAME_STATE state;
     uint8_t bps; /* effective bps for this subframe */
     struct miniflac_subframe_header_s header;
-    struct miniflac_subframe_constant_s constant;
-    struct miniflac_subframe_verbatim_s verbatim;
-    struct miniflac_subframe_fixed_s fixed;
-    struct miniflac_subframe_lpc_s lpc;
+    union {
+        struct miniflac_subframe_constant_s constant;
+        struct miniflac_subframe_verbatim_s verbatim;
+        struct miniflac_subframe_fixed_s    fixed;
+        struct miniflac_subframe_lpc_s      lpc;
+    };
     struct miniflac_residual_s residual;
 };
 

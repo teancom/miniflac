@@ -8,11 +8,6 @@ miniflac_subframe_init(miniflac_subframe_t* subframe) {
     subframe->bps = 0;
     subframe->state = MINIFLAC_SUBFRAME_HEADER;
     miniflac_subframe_header_init(&subframe->header);
-    miniflac_subframe_constant_init(&subframe->constant);
-    miniflac_subframe_verbatim_init(&subframe->verbatim);
-    miniflac_subframe_fixed_init(&subframe->fixed);
-    miniflac_subframe_lpc_init(&subframe->lpc);
-    miniflac_residual_init(&subframe->residual);
 }
 
 MINIFLAC_PRIVATE

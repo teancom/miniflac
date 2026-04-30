@@ -21,9 +21,9 @@ enum MINIFLAC_STREAMINFO_STATE {
 
 struct miniflac_streaminfo_s {
     enum MINIFLAC_STREAMINFO_STATE state;
-    uint8_t                     pos;
-    uint32_t            sample_rate;
-    uint8_t                     bps;
+    uint32_t                       sample_rate;
+    uint8_t                        pos;
+    uint8_t                        bps;
 };
 
 typedef struct miniflac_streaminfo_s miniflac_streaminfo_t;

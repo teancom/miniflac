@@ -37,22 +37,22 @@ enum MINIFLAC_FRAME_HEADER_STATE {
 };
 
 struct miniflac_frame_header_s {
-    enum MINIFLAC_FRAME_HEADER_STATE state;
-    uint8_t block_size_raw; /* block size value direct from header */
-    uint8_t sample_rate_raw; /* sample rate value direct from header */
-    uint8_t channel_assignment_raw; /* channel assignment value direct from header */
-    uint8_t  blocking_strategy;
-    uint16_t block_size; /* calculated/parsed block size */
-    uint32_t sample_rate; /* calculated/parsed sample rate */
-    enum MINIFLAC_CHASSGN channel_assignment;
-    uint8_t  channels;
-    uint8_t  bps;
     union {
         uint64_t sample_number;
         uint32_t frame_number;
     };
-    uint8_t crc8;
-    size_t size; /* size of the frame header, in bytes, only valid after sync */
+    size_t   size; /* size of the frame header, in bytes, only valid after sync */
+    enum MINIFLAC_FRAME_HEADER_STATE state;
+    enum MINIFLAC_CHASSGN channel_assignment;
+    uint32_t sample_rate; /* calculated/parsed sample rate */
+    uint16_t block_size; /* calculated/parsed block size */
+    uint8_t  block_size_raw; /* block size value direct from header */
+    uint8_t  sample_rate_raw; /* sample rate value direct from header */
+    uint8_t  channel_assignment_raw; /* channel assignment value direct from header */
+    uint8_t  blocking_strategy;
+    uint8_t  channels;
+    uint8_t  bps;
+    uint8_t  crc8;
 };
 
 typedef struct miniflac_frame_header_s miniflac_frame_header_t;

@@ -24,17 +24,17 @@ enum MINIFLAC_OGG_STATE {
 };
 
 struct miniflac_ogg_s {
-    enum MINIFLAC_OGG_STATE state;
     struct miniflac_bitreader_s br; /* maintain our own bitreader */
-    uint8_t version;
-    uint8_t headertype;
-    int64_t granulepos;
-    int32_t serialno;
+    int64_t  granulepos;
+    enum MINIFLAC_OGG_STATE state;
+    int32_t  serialno;
     uint32_t pageno;
-    uint8_t segments;
-    uint8_t curseg; /* current position within the segment table */
     uint16_t length; /* length of data within page */
     uint16_t pos; /* where we are within page */
+    uint8_t  version;
+    uint8_t  headertype;
+    uint8_t  segments;
+    uint8_t  curseg; /* current position within the segment table */
 };
 
 typedef struct miniflac_ogg_s miniflac_ogg_t;

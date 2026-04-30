@@ -8,14 +8,14 @@
 typedef struct miniflac_bitreader_s miniflac_bitreader_t;
 
 struct miniflac_bitreader_s {
-    uint64_t val;
-    uint8_t  bits;
-    uint8_t  crc8;
-    uint16_t crc16;
-    uint32_t pos;
-    uint32_t len;
+    uint64_t       val;
     const uint8_t* buffer;
-    uint32_t tot; /* total bytes read since last reset */
+    uint32_t       pos;
+    uint32_t       len;
+    uint32_t       tot; /* total bytes read since last reset */
+    uint16_t       crc16;
+    uint8_t        bits;
+    uint8_t        crc8;
 };
 
 
